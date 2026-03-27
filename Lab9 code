@@ -1,0 +1,92 @@
+#include <iostream>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+// Structure for paycheck data
+struct Paycheck {
+    int empNum;
+    double grossPay;
+    double stateTax;
+    double federalTax;
+    double fica;
+};
+
+int main() {
+    vector<Paycheck> records;
+
+    double totalGross = 0;
+    double totalState = 0;
+    double totalFederal = 0;
+    double totalFICA = 0;
+    double totalNet = 0;
+
+    while (true) {
+        Paycheck p;
+
+        cout << "\nEnter employee number (0 to stop): ";
+        cin >> p.empNum;
+
+        if (p.empNum == 0) {
+            break;
+        }
+
+        // Input validation loop
+        while (true) {
+            cout << "Enter gross pay: ";
+            cin >> p.grossPay;
+
+            cout << "Enter state tax: ";
+            cin >> p.stateTax;
+
+            cout << "Enter federal tax: ";
+            cin >> p.federalTax;
+
+            cout << "Enter FICA withholdings: ";
+            cin >> p.fica;
+
+            // Check for negative values
+            if (p.grossPay < 0 || p.stateTax < 0 || 
+                p.federalTax < 0 || p.fica < 0) {
+                cout << "Error: Values cannot be negative. Re-enter employee data.\n";
+                continue;
+            }
+
+            // Individual checks
+            if (p.stateTax > p.grossPay || 
+                p.federalTax > p.grossPay || 
+                p.fica > p.grossPay) {
+                cout << "Error: Taxes cannot exceed gross pay. Re-enter employee data.\n";
+                continue;
+            }
+
+            // Combined taxes check
+            if ((p.stateTax + p.federalTax + p.fica) > p.grossPay) {
+                cout << "Error: Total taxes exceed gross pay. Re-enter employee data.\n";
+                continue;
+            }
+
+            break; // Valid input
+        }
+
+        records.push_back(p);
+
+        // Accumulate totals
+        totalGross += p.grossPay;
+        totalState += p.stateTax;
+        totalFederal += p.federalTax;
+        totalFICA += p.fica;
+        totalNet += (p.grossPay - (p.stateTax + p.federalTax + p.fica));
+    }
+
+    // Display report
+    cout << fixed << setprecision(2);
+    cout << "\n====== Weekly Payroll Report ======\n";
+    cout << "Total Gross Pay: $" << totalGross << endl;
+    cout << "Total State Tax: $" << totalState << endl;
+    cout << "Total Federal Tax: $" << totalFederal << endl;
+    cout << "Total FICA: $" << totalFICA << endl;
+    cout << "Total Net Pay: $" << totalNet << endl;
+
+    return 0;
+}
